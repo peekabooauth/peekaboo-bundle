@@ -157,6 +157,13 @@ Set `PEEKABOO_AUTOLOGIN` to skip the login form and authenticate automatically:
 | `facebook_js` | Show login page, auto-click Facebook button |
 | (empty)       | Show login form without autologin           |
 
+## Upgrading to 1.14.0
+
+- `PeekabooExtension` now extends `Symfony\Component\DependencyInjection\Extension\Extension` instead of
+  `Symfony\Component\HttpKernel\DependencyInjection\Extension`, which Symfony 8.1 deprecated (removed in 9.0). The
+  deprecation that every container build of an app on Symfony 8.1+ reported is gone.
+- No configuration or constructor changes.
+
 ## Upgrading to 1.13.0
 
 - A request without credentials on a **stateless** firewall now gets **401** instead of a 302 to the Peekaboo login
