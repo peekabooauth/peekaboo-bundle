@@ -5,6 +5,10 @@ and `1.8` (PHP 8.1+, Symfony 6.2–6.4); a 1.8.x entry after 1.9.0 is a backport
 The `## Upgrading to X.Y.Z` sections in the README have migration details. Format:
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [1.14.0] - 2026-12-04
+### Fixed
+- `PeekabooExtension` extends `Symfony\Component\DependencyInjection\Extension\Extension` instead of `Symfony\Component\HttpKernel\DependencyInjection\Extension`, deprecated in Symfony 8.1 (removed in 9.0). Apps on Symfony 8.1+ no longer get the deprecation on every container build. See "Upgrading to 1.14.0" in the README.
+
 ## [1.13.0] - 2026-11-26
 ### Changed
 - A request without credentials on a stateless firewall now gets 401 instead of a 302 to the Peekaboo login page, unless it accepts `text/html` (a browser navigation still redirects). Stateful firewalls are unchanged. See "Upgrading to 1.13.0" in the README.
