@@ -5,6 +5,10 @@ and `1.8` (PHP 8.1+, Symfony 6.2–6.4); a 1.8.x entry after 1.9.0 is a backport
 The `## Upgrading to X.Y.Z` sections in the README have migration details. Format:
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## [1.15] - 2026-12-08
+### Fixed
+- Forms no longer expire once an hour. With Peekaboo's 1-hour JWT, every renewal sent the user through Peekaboo and back, which Symfony took for a new login: it migrated the session and cleared every CSRF token in it, so a form opened before the renewal failed its CSRF check ("This page has expired"). The new `SameUserSessionStrategy` decorates `security.authentication.session_strategy`: when the session already belonged to the same user it still migrates the session id but keeps the CSRF tokens; any other login (a different user, a session's first login, the `none`/`invalidate` strategies) is handled by Symfony as before. See "Upgrading to 1.15" in the README.
+
 ## [1.14.0] - 2026-12-04
 ### Fixed
 - `PeekabooExtension` extends `Symfony\Component\DependencyInjection\Extension\Extension` instead of `Symfony\Component\HttpKernel\DependencyInjection\Extension`, deprecated in Symfony 8.1 (removed in 9.0). Apps on Symfony 8.1+ no longer get the deprecation on every container build. See "Upgrading to 1.14.0" in the README.
