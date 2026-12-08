@@ -164,6 +164,9 @@ Set `PEEKABOO_AUTOLOGIN` to skip the login form and authenticate automatically:
   A login by a different user still clears them. The session remembers the last user under
   `_peekaboo_session_user`; a session from before the upgrade loses its tokens once more, at its next renewal.
 - If the app decorates that service itself for the same purpose, remove its decorator.
+- A logout forgets the user (`/peekaboo/logout` and Symfony's `LogoutEvent`), so the next login clears the tokens
+  even when the session survives the logout. `LogoutController::auth()` now takes the `Request` (matters only if
+  you extend the controller).
 
 ## Upgrading to 1.14.0
 

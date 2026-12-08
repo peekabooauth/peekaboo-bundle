@@ -7,7 +7,7 @@ The `## Upgrading to X.Y.Z` sections in the README have migration details. Forma
 
 ## [1.15] - 2026-12-08
 ### Fixed
-- Forms no longer expire once an hour. With Peekaboo's 1-hour JWT, every renewal sent the user through Peekaboo and back, which Symfony took for a new login: it migrated the session and cleared every CSRF token in it, so a form opened before the renewal failed its CSRF check ("This page has expired"). The new `SameUserSessionStrategy` decorates `security.authentication.session_strategy`: when the session already belonged to the same user it still migrates the session id but keeps the CSRF tokens; any other login (a different user, a session's first login, the `none`/`invalidate` strategies) is handled by Symfony as before. See "Upgrading to 1.15" in the README.
+- Forms no longer expire once an hour. With Peekaboo's 1-hour JWT, every renewal sent the user through Peekaboo and back, which Symfony took for a new login: it migrated the session and cleared every CSRF token in it, so a form opened before the renewal failed its CSRF check ("This page has expired"). The new `SameUserSessionStrategy` decorates `security.authentication.session_strategy`: when the session already belonged to the same user it still migrates the session id but keeps the CSRF tokens; any other login (a different user, a session's first login, a login after a logout, the `none`/`invalidate` strategies) is handled by Symfony as before. `LogoutController::auth()` now takes the `Request`. See "Upgrading to 1.15" in the README.
 
 ## [1.14.0] - 2026-12-04
 ### Fixed
