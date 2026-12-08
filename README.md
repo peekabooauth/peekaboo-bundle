@@ -167,6 +167,9 @@ Set `PEEKABOO_AUTOLOGIN` to skip the login form and authenticate automatically:
   renewal, which signs the same user back in, keeps the session's CSRF tokens (the session id is still migrated).
   A login by a different user still clears them. If the app decorates that service itself for the same purpose,
   remove its decorator.
+- A logout forgets the user (`/peekaboo/logout` and Symfony's `LogoutEvent`), so the next login clears the tokens
+  even when the session survives the logout. `LogoutController::auth()` now takes the `Request` (matters only if
+  you extend the controller).
 
 ## Upgrading to 1.8.10 (same change as 1.12.1 on main)
 

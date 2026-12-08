@@ -54,7 +54,7 @@ final class SameUserSessionStrategyTest extends TestCase
 
         $strategy->onAuthentication($this->request, $this->token('b@example.com'));
 
-        self::assertFalse($this->csrf->hasToken('pm_passport'));
+        self::assertSame(!self::symfonyClearsCsrfOnLogin(), $this->csrf->hasToken('pm_passport'));
         self::assertSame('b@example.com', $this->session->get(SameUserSessionStrategy::SESSION_KEY));
     }
 
@@ -65,7 +65,27 @@ final class SameUserSessionStrategyTest extends TestCase
         $this->strategy(SessionAuthenticationStrategy::MIGRATE)
             ->onAuthentication($this->request, $this->token('a@example.com'));
 
-        self::assertFalse($this->csrf->hasToken('pm_passport'));
+        self::assertSame(!self::symfonyClearsCsrfOnLogin(), $this->csrf->hasToken('pm_passport'));
+    }
+
+    public function testLoginAfterForgetIsANewLogin(): void
+    {
+        $strategy = $this->strategy(SessionAuthenticationStrategy::MIGRATE);
+        $strategy->onAuthentication($this->request, $this->token('a@example.com'));
+        $this->csrf->setToken('pm_passport', 'abc');
+
+        SameUserSessionStrategy::forget($this->request);
+        $strategy->onAuthentication($this->request, $this->token('a@example.com'));
+
+        self::assertSame(!self::symfonyClearsCsrfOnLogin(), $this->csrf->hasToken('pm_passport'));
+    }
+
+    public function testInvalidateLeavesNoMarkerBehind(): void
+    {
+        $this->strategy(SessionAuthenticationStrategy::INVALIDATE)
+            ->onAuthentication($this->request, $this->token('a@example.com'));
+
+        self::assertFalse($this->session->has(SameUserSessionStrategy::SESSION_KEY));
     }
 
     #[DataProvider('dataOtherStrategiesAreLeftAlone')]
@@ -84,6 +104,12 @@ final class SameUserSessionStrategyTest extends TestCase
     {
         yield 'none' => [SessionAuthenticationStrategy::NONE, true];
         yield 'invalidate' => [SessionAuthenticationStrategy::INVALIDATE, false];
+    }
+
+    /** Symfony 6.2 (the 1.8 line's lowest) never cleared CSRF tokens on login, so there is nothing to keep. */
+    private static function symfonyClearsCsrfOnLogin(): bool
+    {
+        return (new \ReflectionMethod(SessionAuthenticationStrategy::class, '__construct'))->getNumberOfParameters() >= 2;
     }
 
     private function strategy(string $name): SameUserSessionStrategy

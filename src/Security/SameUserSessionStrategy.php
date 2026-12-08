@@ -17,7 +17,7 @@ use Symfony\Component\Security\Http\Session\SessionAuthenticationStrategyInterfa
  *
  * When the session already belonged to the same user, this still migrates the session id (the
  * fixation protection) but keeps the CSRF tokens. Any other login goes through Symfony's strategy
- * unchanged. Wired in Resources/config/services.yaml as a decorator of that service.
+ * unchanged; a logout forgets the user (forget()). Wired in Resources/config/services.yaml as a decorator of that service.
  */
 final class SameUserSessionStrategy implements SessionAuthenticationStrategyInterface
 {
@@ -47,8 +47,21 @@ final class SameUserSessionStrategy implements SessionAuthenticationStrategyInte
 
         $this->inner->onAuthentication($request, $token);
 
-        if ($session !== null && $user !== '' && $this->strategy !== SessionAuthenticationStrategy::NONE) {
+        // Only `migrate` keeps the session, so only it needs to know whose session it was.
+        if ($session !== null && $user !== '' && $this->strategy === SessionAuthenticationStrategy::MIGRATE) {
             $session->set(self::SESSION_KEY, $user);
+        }
+    }
+
+    /**
+     * An explicit logout ends "the same session": the next login, even by the same user, is a new one and clears
+     * the CSRF tokens. Called by LogoutController and LogoutListener, so it holds when the app's logout keeps
+     * the session (`invalidate_session: false`, or /peekaboo/logout outside the firewall's logout).
+     */
+    public static function forget(Request $request): void
+    {
+        if ($request->hasSession()) {
+            $request->getSession()->remove(self::SESSION_KEY);
         }
     }
 }
