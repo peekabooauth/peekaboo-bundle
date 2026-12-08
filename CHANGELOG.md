@@ -48,6 +48,11 @@ The `## Upgrading to X.Y.Z` sections in the README have migration details. Forma
 ### Fixed
 - Send `app` and `signature` with API key lookups, so Peekaboo only looks a key up within this application.
 
+## [1.8.11] - 2026-12-08
+Maintenance release on the 1.8 line (Symfony 6.4 / PHP 8.1).
+### Fixed
+- Backport of 1.15: keep the session's CSRF tokens when the hourly JWT renewal signs the same user back in, so forms no longer expire once an hour.
+
 ## [1.8.10] - 2026-11-24
 Maintenance release on the 1.8 line (Symfony 6.4 / PHP 8.1).
 ### Fixed

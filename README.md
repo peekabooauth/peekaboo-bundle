@@ -161,6 +161,13 @@ Set `PEEKABOO_AUTOLOGIN` to skip the login form and authenticate automatically:
 | `facebook_js` | Show login page, auto-click Facebook button |
 | (empty)       | Show login form without autologin           |
 
+## Upgrading to 1.8.11 (same change as 1.15 on main)
+
+- No changes needed. The bundle now decorates `security.authentication.session_strategy` so that the hourly JWT
+  renewal, which signs the same user back in, keeps the session's CSRF tokens (the session id is still migrated).
+  A login by a different user still clears them. If the app decorates that service itself for the same purpose,
+  remove its decorator.
+
 ## Upgrading to 1.8.10 (same change as 1.12.1 on main)
 
 - `peekaboo_auth_error` with HTTP 429 ("Too many failed API key attempts ... retry after N seconds") is now logged as a
