@@ -157,6 +157,17 @@ Set `PEEKABOO_AUTOLOGIN` to skip the login form and authenticate automatically:
 | `facebook_js` | Show login page, auto-click Facebook button |
 | (empty)       | Show login form without autologin           |
 
+## Upgrading to 1.15
+
+- No changes needed. The bundle now decorates `security.authentication.session_strategy` so that the hourly JWT
+  renewal, which signs the same user back in, keeps the session's CSRF tokens (the session id is still migrated).
+  A login by a different user still clears them. The session remembers the last user under
+  `_peekaboo_session_user`; a session from before the upgrade loses its tokens once more, at its next renewal.
+- If the app decorates that service itself for the same purpose, remove its decorator.
+- A logout forgets the user (`/peekaboo/logout` and Symfony's `LogoutEvent`), so the next login clears the tokens
+  even when the session survives the logout. `LogoutController::auth()` now takes the `Request` (matters only if
+  you extend the controller).
+
 ## Upgrading to 1.14.0
 
 - `PeekabooExtension` now extends `Symfony\Component\DependencyInjection\Extension\Extension` instead of

@@ -85,3 +85,11 @@ services:
         tags:
             -   name: 'kernel.event_listener'
                 event: 'Symfony\Component\Security\Http\Event\LogoutEvent'
+
+    # Keeps CSRF tokens when the hourly JWT renewal signs the same user back in (see the class).
+    Peekabooauth\PeekabooBundle\Security\SameUserSessionStrategy:
+        public: false
+        decorates: security.authentication.session_strategy
+        arguments:
+            $inner: '@.inner'
+            $strategy: '%security.authentication.session_strategy.strategy%'
