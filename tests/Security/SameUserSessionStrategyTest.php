@@ -114,7 +114,10 @@ final class SameUserSessionStrategyTest extends TestCase
 
     private function strategy(string $name): SameUserSessionStrategy
     {
-        return new SameUserSessionStrategy(new SessionAuthenticationStrategy($name, $this->csrf), $name);
+        // Symfony 6.2 takes no token storage (and so never cleared one on login).
+        $args = self::symfonyClearsCsrfOnLogin() ? [$name, $this->csrf] : [$name];
+
+        return new SameUserSessionStrategy(new SessionAuthenticationStrategy(...$args), $name);
     }
 
     private function token(string $email): UsernamePasswordToken
